@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NPI 导入数据分析介入方案 ｜ 温盛发</title>
+<meta name="description" content="半导体 NPI 阶段数据分析与 AI 介入点的选型验证（合成脱敏演示数据）">
+<style>
+  :root{
+    --ink:#16233a; --ink2:#3b4a63; --muted:#6b7789; --line:#e2e6ec;
+    --accent:#0f6b4f; --accent2:#b23a48; --bg:#f6f7f9; --card:#fff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",Roboto,sans-serif;
+    line-height:1.7;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px 72px}
+  header{padding:56px 0 32px;border-bottom:1px solid var(--line)}
+  h1{font-size:30px;line-height:1.35;margin:0 0 10px;letter-spacing:-.01em}
+  .sub{color:var(--ink2);font-size:15px;margin:0 0 18px}
+  .badge{display:inline-block;font-size:12.5px;padding:5px 11px;border-radius:999px;
+    background:#eaf3ef;color:var(--accent);border:1px solid #cfe3da;margin:0 6px 6px 0}
+  .badge.warn{background:#fbeff0;color:var(--accent2);border-color:#f0d3d7}
+  h2{font-size:19px;margin:44px 0 14px;padding-left:11px;border-left:3px solid var(--accent)}
+  h3{font-size:15.5px;margin:24px 0 8px}
+  p{margin:0 0 12px}
+  .lead{font-size:17px;color:var(--ink2);border-left:3px solid var(--line);padding-left:14px;margin:0 0 8px}
+  .lead b{color:var(--ink)}
+  table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:14px;background:var(--card)}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+  th{background:#eef1f5;font-weight:600;font-size:13px}
+  td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ok{color:var(--accent);font-weight:600}
+  .no{color:var(--accent2);font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:16px 0 22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+  .card h4{margin:0 0 6px;font-size:15px}
+  .card p{margin:0;color:var(--ink2);font-size:13.6px}
+  figure{margin:18px 0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+  figure img{width:100%;height:auto;display:block;border-radius:6px}
+  figcaption{font-size:12.6px;color:var(--muted);margin-top:8px}
+  code{background:#eef1f5;padding:1.5px 5px;border-radius:4px;font-size:13px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  pre{background:#1d2637;color:#e6ebf2;padding:14px 16px;border-radius:10px;overflow:auto;font-size:13px;line-height:1.6}
+  pre code{background:none;color:inherit;padding:0}
+  ul,ol{margin:0 0 12px;padding-left:22px}
+  li{margin-bottom:5px}
+  footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>NPI 导入阶段的数据分析介入方案<br><span style="font-size:20px;color:var(--ink2)">三个介入点的选型与验证</span></h1>
+  <p class="sub">温盛发 ｜ 15 年半导体工艺 / NPI / 良率 / 产品管理 ｜ 制造企业 AI 应用方向</p>
+  <span class="badge warn">合成脱敏演示数据 · 零真实企业数据</span>
+  <span class="badge">Python 3.13 · 可完整复现</span>
+  <span class="badge">含 2 个失败案例</span>
+</header>
+
+<h2>一句话结论</h2>
+<p class="lead"><b>在 NPI 阶段，AI 的第一个介入点不是"替代人做判定"，而是"帮人做排序"。</b><br>
+我原本假设良率爬坡期最痛的是"人工判定慢"，所以 AI 应该做 NG 初筛。
+三个实验把这个假设证伪了两次，第三次才成立——而且第三次给出的答案指向一个更值钱、更少人做得到的位置。</p>
+
+<h2>三个实验，两次失败</h2>
+<table>
+<tr><th>#</th><th>介入点假设</th><th>验收结果</th><th>结论</th></tr>
+<tr><td>1</td><td>AI 自动判"这片坏不坏"（NG 初筛）</td><td>规则 / ML / 大模型<b>全部弱于人工</b>：人工精确率 88.5%，最好的 AI 27.8%；ML AUC 0.69</td><td class="no">伪需求</td></tr>
+<tr><td>2</td><td>AI 标记可疑集，人工只复核可疑集</td><td>复核负荷只降 <b>6.2%</b>，单位成本 <b>恶化 137%</b>（0.2446 → 0.5789），召回 93.7% 还低于人工 96.2%</td><td class="no">不通过</td></tr>
+<tr><td>3</td><td>AI 在多源因素中<b>定位发生源</b>（机台 / 材料批 / 班次）</td><td>Top1 命中真凶，检出率 <b>75–100%</b></td><td class="ok">成立</td></tr>
+</table>
+
+<h3>实验三的关键换法：换聚合层级</h3>
+<p>批级问题"这一批坏不坏"实测 AUC ≈ 0.46（不可行）——一批的成败由 lot 随机性、材料、机台、班次、老化多源叠加，单批只有几十片，统计噪声压倒信号。</p>
+<p>但"哪个机台在漂移、哪个材料批有问题"是<b>聚合问题</b>：把一个源下的所有批次汇总，噪声被平均掉，信号浮出来。</p>
+<table>
+<tr><th>层级</th><th>源总数</th><th>真凶源</th><th>M1 统计富集</th><th>M3 机器学习</th><th>Top1</th></tr>
+<tr><td>机台</td><td class="num">12</td><td class="num">3</td><td class="num ok">AUC 1.00 / 检出 100%</td><td class="num">AUC 1.00 / 检出 100%</td><td class="ok">✓ 真凶</td></tr>
+<tr><td>材料批</td><td class="num">10</td><td class="num">4</td><td class="num ok">AUC 1.00 / 检出 75%</td><td class="num no">AUC 0.17 / 检出 0%</td><td class="ok">✓ 真凶</td></tr>
+</table>
+
+<h2>最反直觉的一条：机器学习输给了最朴素的统计富集度</h2>
+<ul>
+<li><b>M1 统计富集</b>（坏批占比 ÷ 全局坏批占比，现场工程师的直觉算法）→ AUC 1.00</li>
+<li><b>M2 Wilson 置信区间下界</b>（防小样本假阳性）→ AUC 1.00</li>
+<li><b>M3 随机森林 + 留一验证</b> → 机台层打平，<b>材料批层 AUC 0.17，比随机还差</b></li>
+</ul>
+<p>原因：<b>源级样本只有十几二十个</b>。材料批层只有 10 个源、信号弱且相互混淆，ML 直接过拟合到比随机还差；而统计富集法只需要"坏批数 ÷ 总批数"两个计数，样本效率远高于需要拟合多条交互关系的 ML。</p>
+<p>公开旁证：半导体领域 ML 视觉检测系统的部署成熟度评估显示，<b>仅 17% 进入高产量制造环境</b>（ScienceDirect, 2026-07）。</p>
+<p class="lead">我的实验结论和业界数字指向同一件事：在数据不公开、标注不一致、分布会漂移的制造现场，<b>朴素统计方法常常是最优解</b>，ML 的价值需要更大的样本量或更强的机理约束才能兑现。</p>
+
+<h2>四个工程决策</h2>
+<div class="grid">
+  <div class="card"><h4>1. 阈值用独立验证集校准</h4><p>按时间切分 60/20/20（训练 / 阈值校准 / 最终测试），测试集不参与任何决策。<br><b>失败案例保留：</b>v1 用训练集分数定阈值，ML 召回掉到 20.6%、SPC 误报 71%，过拟合到"看起来很好"。</p></div>
+  <div class="card"><h4>2. 误报/漏报按成本算</h4><p>漏检（流到下工序、返工报废）成本远高于误报（多看一次片子）。按 漏检=3.0、误报=0.5、复核=0.2 计算单位成本，统一在"召回 ≥ 90%"操作点上比较。<b>只看准确率会得出完全相反的结论。</b></p></div>
+  <div class="card"><h4>3. 小样本加显著性门槛</h4><p>3 批中 2 批异常 = 5.7 倍富集，纯属小样本巧合。用 <b>Wilson 置信区间下界</b>修正后再排序，双列输出（点估计 + 下界）。</p></div>
+  <div class="card"><h4>4. 标签必须分层</h4><p>把"批次自身随机异常"和"源导致的异常"混在一个标签里，会让 Top1 排序常落在非真凶上。修正为按 <code>cause_type</code> 分层后 Top1 才稳定命中。</p></div>
+</div>
+
+<h3>数据侧埋了四个真实陷阱</h3>
+<table>
+<tr><th>陷阱</th><th>量化</th><th>为什么必须埋</th></tr>
+<tr><td>T1 批次效应</td><td class="num">批间良率标准差 0.179</td><td>不分层就会把批效应误读成工艺漂移</td></tr>
+<tr><td>T2 阶段漂移</td><td class="num">EVT 0.455 ↔ MP 0.856</td><td>不按阶段归一化，跨阶段比较全错</td></tr>
+<tr><td>T3 标注不一致</td><td class="num">漏标 56 / 误标 122（4.62%）</td><td>上限精度就在这里</td></tr>
+<tr><td>T4 类别不平衡</td><td class="num">正类 25.0%，最少模式 48 件</td><td>准确率会骗人，必须看召回</td></tr>
+</table>
+<p><b>因果自检：</b>四类失效模式的参数敏感方向与机理一致，参数偏离度与缺陷相关系数 r = +0.285。这保证模型学到的是机理，不是数据泄漏。</p>
+
+<h2>演示图表</h2>
+
+<figure>
+  <img src="out/figures/fig1_四方法对比.png" alt="人工、规则+统计、机器学习、大模型四种方法在召回率、精确率与单位成本上的对比">
+  <figcaption>图 1 · 实验一：四种方法对比 —— 人工的精确率是最好 AI 的 3.2 倍，误报率是 1/19</figcaption>
+</figure>
+
+<figure>
+  <img src="out/figures/fig2_归因排序.png" alt="机台与材料批两个层级下的发生源排序与真凶命中情况">
+  <figcaption>图 2 · 实验三：发生源排序 —— 换聚合层级后信号浮出，Top1 命中真凶</figcaption>
+</figure>
+
+<figure>
+  <img src="out/figures/fig3_统计赢过机器学习.png" alt="统计富集度、Wilson 下界与随机森林三种归因方法的 AUC 与检出率对比">
+  <figcaption>图 3 · 统计富集 AUC 1.00，材料批层机器学习 AUC 0.17（弱于随机）—— ML 输给最朴素的统计方法</figcaption>
+</figure>
+
+<figure>
+  <img src="out/figures/fig4_介入点验收看板.png" alt="AI 预筛层三条验收项的通过与未通过看板">
+  <figcaption>图 4 · 实验二验收看板：三条验收，两条未通过 —— 这是彻底证伪</figcaption>
+</figure>
+
+<h2>上线门槛与回退条件</h2>
+<table>
+<tr><th>项</th><th>设定</th><th>理由</th></tr>
+<tr><td>采纳门槛</td><td>归因 Top3 覆盖真凶 ≥ 60% 且单元成本 &lt; 人工全检</td><td>低于此值不如人做</td></tr>
+<tr><td>复核比例上限</td><td>AI 排序后，人工只复核前 <b>34%</b> 的源</td><td>产线能承受的排查量</td></tr>
+<tr><td>回退条件</td><td>Top1 命中率 &lt; 50% 连续 3 次 → 回退人工</td><td>PM 事件后必须重新标定</td></tr>
+<tr><td>漂移监控</td><td>监控各源参数基线偏移；PM 事件后强制重标定</td><td>漂移是"可预期的突变"不是渐变</td></tr>
+<tr><td>不可做</td><td>不用大模型做单片判定；不做全黑盒告警</td><td>一个会瞎编的助手比没有助手更糟</td></tr>
+</table>
+
+<h2>诚实的局限</h2>
+<ol>
+<li><b>合成数据</b> —— 所有指标来自合成数据，不代表任何真实产线。</li>
+<li><b>只有一个真实数据结构的骨架</b> —— 我按"参数偏离 → 缺陷概率 → 多源叠加"设计，真实产线机理可能完全不同。</li>
+<li><b>归因的 AUC 1.00 是小样本导致的偏乐观</b> —— 机台层只有 12 个源（3 个真凶），样本量不足以支撑生产级结论。</li>
+<li><b>失效模式分类准确率 47.6%</b> —— 明显不可用于自动判定，只能作辅助排序。</li>
+<li><b>未覆盖</b> —— 设备侧预测性维护、FAT/SAT 验收环节（公开领域尚无可核实的一手案例）。</li>
+<li><b>没做</b> —— 多产线迁移、跨机型泛化、在线学习与持续标定。</li>
+</ol>
+
+<h2>可复现</h2>
+<pre><code># 依赖：pandas numpy scikit-learn matplotlib（Python 3.13；3.11+ 可跑）
+python3 src/gen_data.py            # 合成数据 + 因果自检 → data/
+python3 src/compare_methods.py     # 实验一：人工/规则/ML/大模型 四方对比
+python3 src/ai_entrypoint.py       # 实验二：AI 预筛层（验收未通过，保留）
+python3 src/attribution.py         # 实验三：归因引擎（三法对比 + Wilson 下界）
+python3 src/make_charts.py         # 生成 4 张图表 → out/figures/
+python3 src/check_figures.py       # 图表自检（文本重叠 / 越界 / 数字一致性）</code></pre>
+<p>数字全部来自 <code>out/</code> 下的实际产物，脚本自带一致性断言，不在文档里手写。</p>
+
+<h2>我的定位</h2>
+<p class="lead">我是做制造的，AI 是手上的工具不是身份。不做模型研发——<b>这份作品集最有价值的部分，恰恰是证明了什么时候不该用 AI。</b><br>
+算法背景的候选人做同一件事，很可能停在"我把模型训出来了"；我做的是"我先证明它不该上，再决定上不上"。</p>
+<p><b>这背后是 15 年做的事的算法化表达：改发生源，而不是改结果。</b></p>
+
+<footer>
+<p>温盛发 ｜ 北京 ｜ <a href="mailto:sfwen2004@foxmail.com">sfwen2004@foxmail.com</a></p>
+<p>本页面与配套仓库仅用于招聘场景下的能力展示。所有数据均为<b>合成脱敏数据</b>；不含任何企业真实生产数据、客户数据、图纸或内部系统信息。</p>
+</footer>
+
+</div>
+</body>
+</html>
