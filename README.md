@@ -3,9 +3,26 @@
 > **Synthetic / de-identified demo data — 全部为合成数据，零真实企业数据、客户数据与保密信息。**
 > 本仓库用于展示**方法论与决策逻辑**，指标数值不代表任何真实产线表现。
 
+🔗 **在线浏览（30 秒速览版）**：https://sfwen2004.github.io/npi-ai-demo/
+📦 **仓库地址**：https://github.com/sfwen2004/npi-ai-demo
+
 **温盛发（sfwen2004）** ｜ 15 年半导体工艺 / NPI / 良率 / 产品管理 ｜ 制造企业 AI 应用方向
 
 不是算法岗项目，不是模型竞赛。一份**制造企业内部数据分析 / AI 应用岗**的方案设计与可复现实验。
+
+---
+
+## 演示图表
+
+| 四个方法对比（人工 vs AI） | 发生源排序 |
+|---|---|
+| ![四方法对比](out/figures/fig1_四方法对比.png) | ![归因排序](out/figures/fig2_归因排序.png) |
+
+| 统计富集 vs 机器学习 | AI 预筛层验收看板 |
+|---|---|
+| ![统计赢过机器学习](out/figures/fig3_统计赢过机器学习.png) | ![介入点验收看板](out/figures/fig4_介入点验收看板.png) |
+
+> 图表由 `src/make_charts.py` 从 `out/` 的实际产物生成，不在文档里手写数字。
 
 ---
 
